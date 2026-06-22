@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Fail fast if a local absolute path (e.g. /Users/<name>/ or /home/<name>/)
+      # was accidentally committed. The JS analogue of a hygiene guard.
+      - name: Guard against leaked local paths
+        run: |
+          # .github is excluded: workflow files legitimately reference runner
+          # paths (e.g. /home/runner) and this guard's own search pattern.
+          if grep -rnE '/Users/|/home/[a-z][a-z0-9_-]*/' \
+              --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' \
+              --include='*.py' --include='*.json' --include='*.md' --include='*.mjs' \
+              --include='*.css' --include='*.yml' --include='*.yaml' \
+              --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.github .; then
+            echo "::error::Leaked local path (/Users/ or /home/<user>/) found in source"
+            exit 1
+          fi
+          echo "No leaked local paths found."
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

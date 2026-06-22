@@ -1,0 +1,11 @@
+# Python dependencies for the pyKMC UI backend (FastAPI).
+#
+# NOTE: pyKMC itself is NOT installed here. The "Validate Config" and
+# "Run Locally" features import / launch an existing pyKMC checkout, which you
+# point the backend at via the PYKMC_ROOT environment variable (see .env.example
+# and the README). The frontend config builder works without any of this.
+
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pydantic>=2.0
